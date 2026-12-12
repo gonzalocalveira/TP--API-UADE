@@ -13,17 +13,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
-
-    private final String[] origenesPermitidos;
-
-    public CorsConfig(@Value("${cors.allowed-origins}") String[] origenesPermitidos) {
-        this.origenesPermitidos = origenesPermitidos;
-    }
-
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(origenesPermitidos)
-                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE");
+                .allowedOrigins("http://localhost:5173")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
     }
 }

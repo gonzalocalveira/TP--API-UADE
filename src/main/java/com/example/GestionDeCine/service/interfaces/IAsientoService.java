@@ -16,6 +16,7 @@ public interface IAsientoService {
 
     AsientoResponseDTO crearAsiento(AsientoRequestDTO dto);
 
+    /** Falla con 409 si se cambia la ubicacion de una butaca que ya fue vendida. */
     AsientoResponseDTO modificarAsiento(Integer id, AsientoRequestDTO dto);
 
     /** Falla con 409 si la butaca ya fue vendida alguna vez. */

@@ -25,6 +25,19 @@ El **formato de error no cambió**: `timestamp, status, error, message, path, de
 | `GET` | `/api/funciones/{id}/butacas` | Mapa de la sala para una función: cada butaca con `ocupada: true/false` |
 | `PATCH` | `/api/clientes/compras/{id}/cancelar` | Cancela una compra y libera sus butacas |
 
+## Cambios de la revisión de consistencia (diciembre 2026)
+
+| Método | Ruta | Cambio |
+|---|---|---|
+| `GET` | `/api/clientes/cartelera` | Ahora devuelve solo las películas con funciones de hoy en adelante, ordenadas por nombre. Antes era igual a `GET /api/peliculas` |
+| `GET` | `/api/clientes/compras/{id}` | **Nuevo**: comprobante de una compra |
+| `GET` | `/api/membresias` y `/api/membresias/{id}` | **Nuevos**: listar y ver una membresía |
+| `PUT` | `/api/membresias/{id}` | **Nuevo**: cambiar tipo y puntos |
+| `POST` | `/api/membresias` | Ahora responde 409 si el usuario no es CLIENTE |
+| `PUT` | `/api/peliculas/{id}` | 409 si se cambia la duración de una película con funciones |
+| `PUT` | `/api/asientos/{id}` | 409 si se cambia la ubicación de una butaca ya vendida |
+| `POST` / `PATCH` | compra y cancelación | Si el cliente es socio, sus puntos suben 10 por entrada al comprar y bajan al cancelar |
+
 ## Códigos de estado que cambiaron
 
 | Caso | Antes | Después |

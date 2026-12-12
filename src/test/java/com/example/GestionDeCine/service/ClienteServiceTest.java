@@ -29,10 +29,12 @@ import com.example.GestionDeCine.model.Entrada;
 import com.example.GestionDeCine.model.EstadoCompra;
 import com.example.GestionDeCine.model.EstadoEntrada;
 import com.example.GestionDeCine.model.Funcion;
+import com.example.GestionDeCine.model.Membresia;
 import com.example.GestionDeCine.model.Pelicula;
 import com.example.GestionDeCine.model.Rol;
 import com.example.GestionDeCine.model.Sala;
 import com.example.GestionDeCine.model.TicketCompra;
+import com.example.GestionDeCine.model.TipoMembresia;
 import com.example.GestionDeCine.model.Usuario;
 import com.example.GestionDeCine.repository.AsientoRepository;
 import com.example.GestionDeCine.repository.EntradaRepository;
@@ -183,6 +185,47 @@ class ClienteServiceTest {
         when(ticketCompraRepository.findById(50)).thenReturn(Optional.of(ticket));
 
         assertThrows(BusinessException.class, () -> clienteService.cancelarCompra(50));
+    }
+
+    @Test
+    void comprar_clienteSocio_sumaPuntosPorCadaEntrada() {
+        Membresia membresia = membresia(100);
+        stubUsuarioYFuncion();
+        when(entradaRepository.findAsientoIdsByFuncionIdAndEstado(10, EstadoEntrada.OCUPADA)).thenReturn(List.of());
+        when(asientoRepository.findById(100)).thenReturn(Optional.of(a1));
+        when(asientoRepository.findById(101)).thenReturn(Optional.of(a2));
+        when(membresiaRepository.findByUsuarioId(1)).thenReturn(Optional.of(membresia));
+        when(ticketCompraRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        clienteService.comprarEntradas(compra(100, 101));
+
+        assertEquals(100 + 2 * ClienteService.PUNTOS_POR_ENTRADA, membresia.getPuntos());
+    }
+
+    @Test
+    void cancelar_clienteSocio_restaLosPuntosDeLaCompra() {
+        Membresia membresia = membresia(100);
+        when(ticketCompraRepository.findById(50)).thenReturn(Optional.of(ticketConfirmado()));
+        when(membresiaRepository.findByUsuarioId(1)).thenReturn(Optional.of(membresia));
+
+        clienteService.cancelarCompra(50);
+
+        assertEquals(100 - ClienteService.PUNTOS_POR_ENTRADA, membresia.getPuntos());
+    }
+
+    @Test
+    void verCompra_inexistente_lanzaResourceNotFound() {
+        when(ticketCompraRepository.findConDetalleById(999)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> clienteService.verCompra(999));
+    }
+
+    private Membresia membresia(int puntos) {
+        Membresia m = new Membresia();
+        m.setUsuario(cliente);
+        m.setPuntos(puntos);
+        m.setTipoMembresia(TipoMembresia.GOLD);
+        return m;
     }
 
     private void stubUsuarioYFuncion() {

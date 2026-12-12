@@ -150,6 +150,26 @@
           ]
         },
         {
+          "name": "4b - Ver el comprobante de la compra",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/compras/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "compras",
+                "{{ticketId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
           "name": "5 - Otro cliente compra A2 otra vez (409)",
           "request": {
             "method": "POST",
@@ -1565,6 +1585,76 @@
           }
         },
         {
+          "name": "Listar membresias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/membresias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "membresias"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener membresia por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/membresias/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "membresias",
+                "2"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Modificar membresia (pasa a GOLD)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/membresias/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "membresias",
+                "2"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 2,\n  \"puntos\": 50,\n  \"tipoMembresia\": \"GOLD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Baja de membresia (204)",
           "request": {
             "method": "DELETE",
@@ -1633,6 +1723,71 @@
               ]
             },
             "description": ""
+          }
+        },
+        {
+          "name": "Error: alta para un usuario que no es CLIENTE (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/membresias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "membresias"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 3,\n  \"puntos\": 0,\n  \"tipoMembresia\": \"CLASSIC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Error: cambiar el usuario de la membresia (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/membresias/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "membresias",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 2,\n  \"puntos\": 0,\n  \"tipoMembresia\": \"GOLD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
@@ -1822,6 +1977,26 @@
                 "compras",
                 "999",
                 "cancelar"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Comprobante de compra inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/compras/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "compras",
+                "999"
               ]
             },
             "description": ""

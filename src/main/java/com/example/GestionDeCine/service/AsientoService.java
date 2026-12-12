@@ -74,6 +74,10 @@ public class AsientoService implements IAsientoService {
         boolean cambiaUbicacion = !Objects.equals(asiento.getSala().getId(), sala.getId())
                 || !asiento.getFilaAsiento().equalsIgnoreCase(dto.getFilaAsiento().trim())
                 || !Objects.equals(asiento.getNumeroAsiento(), dto.getNumeroAsiento());
+        if (cambiaUbicacion && entradaRepository.existsByAsientoId(id)) {
+            // Las compras ya hechas muestran esta butaca: moverla cambiaria lo que el cliente compro.
+            throw new BusinessException("No se puede cambiar la ubicacion de la butaca " + id + " porque tiene entradas vendidas");
+        }
         if (cambiaUbicacion) {
             validarUbicacionLibre(sala, dto);
         }

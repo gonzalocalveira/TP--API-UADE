@@ -14,6 +14,7 @@ public interface IPeliculaService {
 
     PeliculaResponseDTO crearPelicula(PeliculaRequestDTO dto);
 
+    /** Falla con 409 si se cambia la duracion de una pelicula que ya tiene funciones. */
     PeliculaResponseDTO modificarPelicula(Integer id, PeliculaRequestDTO dto);
 
     /** Falla con 409 si la pelicula tiene funciones. */

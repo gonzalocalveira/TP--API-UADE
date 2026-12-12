@@ -1,6 +1,7 @@
 package com.example.GestionDeCine.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +46,9 @@ import com.example.GestionDeCine.service.interfaces.IClienteService;
 @Service
 public class ClienteService implements IClienteService {
 
+    /** Puntos que suma un socio por cada entrada comprada (y que pierde si cancela). */
+    public static final int PUNTOS_POR_ENTRADA = 10;
+
     private final TicketCompraRepository ticketCompraRepository;
     private final MembresiaRepository membresiaRepository;
     private final UsuarioRepository usuarioRepository;
@@ -66,10 +70,12 @@ public class ClienteService implements IClienteService {
         this.peliculaRepository = peliculaRepository;
     }
 
+    /** La cartelera son las peliculas con funciones de hoy en adelante (el catalogo completo esta en /api/peliculas). */
     @Override
     @Transactional(readOnly = true)
     public List<PeliculaResponseDTO> verCartelera() {
-        return peliculaRepository.findAll().stream().map(PeliculaMapper::toResponse).toList();
+        return peliculaRepository.findConFuncionesDesde(LocalDate.now()).stream()
+                .map(PeliculaMapper::toResponse).toList();
     }
 
     /**
@@ -83,6 +89,7 @@ public class ClienteService implements IClienteService {
      * 5. Cada butaca existe y pertenece a la sala de la funcion.
      * 6. Ninguna butaca esta ocupada para esa funcion.
      * 7. El total = precio de la funcion x cantidad de butacas (lo calcula el servidor).
+     * 8. Si el cliente es socio, suma PUNTOS_POR_ENTRADA puntos por cada butaca.
      */
     @Override
     @Transactional
@@ -125,6 +132,8 @@ public class ClienteService implements IClienteService {
         ticket.setEstado(EstadoCompra.CONFIRMADA);
         ticket.setTotal(funcion.getPrecio().multiply(BigDecimal.valueOf(asientoIds.size())));
 
+        sumarPuntos(usuario.getId(), asientoIds.size() * PUNTOS_POR_ENTRADA);
+
         // cascade = ALL en TicketCompra.entradas: este save inserta el ticket y todas sus entradas.
         return CompraMapper.toResponse(ticketCompraRepository.save(ticket));
     }
@@ -145,7 +154,16 @@ public class ClienteService implements IClienteService {
 
         ticket.setEstado(EstadoCompra.CANCELADA);
         ticket.getEntradas().forEach(entrada -> entrada.setEstado(EstadoEntrada.CANCELADA));
+        sumarPuntos(ticket.getUsuario().getId(), -ticket.getEntradas().size() * PUNTOS_POR_ENTRADA);
         return CompraMapper.toResponse(ticket);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TicketCompraResponseDTO verCompra(Integer ticketId) {
+        return ticketCompraRepository.findConDetalleById(ticketId)
+                .map(CompraMapper::toResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe la compra con id " + ticketId));
     }
 
     @Override
@@ -163,6 +181,15 @@ public class ClienteService implements IClienteService {
         return membresiaRepository.findByUsuarioId(usuarioId)
                 .map(MembresiaMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("El usuario " + usuarioId + " no tiene una membresia"));
+    }
+
+    /**
+     * Si el usuario es socio, le suma (o resta, si puntos es negativo) puntos a su membresia.
+     * No hace falta save: la membresia esta dentro de la transaccion y Hibernate guarda el cambio solo.
+     */
+    private void sumarPuntos(Integer usuarioId, int puntos) {
+        membresiaRepository.findByUsuarioId(usuarioId)
+                .ifPresent(membresia -> membresia.setPuntos(Math.max(0, membresia.getPuntos() + puntos)));
     }
 
     private void validarQueNoEmpezo(Funcion funcion) {

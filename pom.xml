@@ -51,23 +51,7 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Lombok -->
-        <!-- Base de datos H2 para pruebas o desarrollo -->
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-
-        <!-- Conexion con SQL Server -->
-        <dependency>
-            <groupId>com.microsoft.sqlserver</groupId>
-            <artifactId>mssql-jdbc</artifactId>
-            <version>13.4.0.jre11</version>
-            <scope>runtime</scope>
-        </dependency>
-
-        <!-- Generacion de getters, setters y otros metodos -->
+        <!-- Lombok: generacion de getters, setters y constructores -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

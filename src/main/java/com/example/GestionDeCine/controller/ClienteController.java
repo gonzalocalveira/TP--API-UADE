@@ -41,6 +41,12 @@ public class ClienteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(clienteService.comprarEntradas(dto));
     }
 
+    /** Comprobante de una compra puntual. */
+    @GetMapping("/compras/{id}")
+    public ResponseEntity<TicketCompraResponseDTO> verCompra(@PathVariable Integer id) {
+        return ResponseEntity.ok(clienteService.verCompra(id));
+    }
+
     /** PATCH porque modifica solo una parte del recurso (su estado), no lo reemplaza entero. */
     @PatchMapping("/compras/{id}/cancelar")
     public ResponseEntity<TicketCompraResponseDTO> cancelarCompra(@PathVariable Integer id) {

@@ -26,6 +26,8 @@ El que traduce cada excepción a HTTP es `GlobalExceptionHandler`.
 | C11 | Solo se cancela una compra CONFIRMADA | `cancelarCompra` | 409 "La compra X ya estaba cancelada" |
 | C12 | Solo se cancela antes de que empiece la función | `cancelarCompra` → `validarQueNoEmpezo` | 409 |
 | C13 | Cancelar no borra la compra: el ticket y sus entradas pasan a CANCELADA, y una entrada CANCELADA ya no ocupa la butaca | `cancelarCompra` | — |
+| C14 | Si el cliente es socio, suma 10 puntos por entrada al comprar (`PUNTOS_POR_ENTRADA`) y los pierde al cancelar (nunca quedan negativos) | `comprarEntradas`, `cancelarCompra` → `sumarPuntos` | — |
+| C15 | La cartelera muestra solo las películas con funciones de hoy en adelante | `verCartelera` + `PeliculaRepository.findConFuncionesDesde` | — |
 
 Verificación en vivo (curl, 27/10/2026): 5 compras simultáneas de la butaca 10 de la función 2 dieron **un 201 y cuatro 409**, y en la base quedó **una sola** entrada OCUPADA.
 
@@ -52,12 +54,14 @@ Verificación en vivo (curl, 27/10/2026): 5 compras simultáneas de la butaca 10
 | A2 | No puede haber dos butacas con la misma fila y número en una sala | `validarUbicacionLibre` (también `UNIQUE` en la base) | 409 |
 | A3 | No se cargan más butacas que la capacidad de la sala | `validarCapacidad` | 409 |
 | A4 | No se borra una butaca que alguna vez se vendió | `eliminarAsiento` | 409 |
+| A5 | No se cambia la ubicación (sala, fila o número) de una butaca que alguna vez se vendió: cambiaría lo que muestran las compras ya hechas | `modificarAsiento` | 409 |
 
 ## Películas (`PeliculaService`)
 
 | # | Regla | Método | Error |
 |---|---|---|---|
 | P1 | No se borra una película con funciones | `eliminarPelicula` | 409 |
+| P2 | No se cambia la duración de una película con funciones: podrían quedar superpuestas en la sala | `modificarPelicula` | 409 |
 
 ## Usuarios (`UsuarioService`) y membresías (`MembresiaService`)
 
@@ -68,6 +72,8 @@ Verificación en vivo (curl, 27/10/2026): 5 compras simultáneas de la butaca 10
 | U3 | El login responde el mismo error si el mail no existe o la password es incorrecta, para no revelar qué mails están registrados | `iniciarSesion` | 401 "Usuario o contraseña incorrectos" |
 | U4 | No se borra un usuario con compras. Su membresía se borra en cascada por la FK | `eliminarUsuario` | 409 |
 | M1 | Un usuario tiene como máximo una membresía | `crearMembresia` (también `UNIQUE` en la base) | 409 |
+| M3 | Solo un CLIENTE puede tener membresía (coherente con C1: solo un cliente puede ver su membresía) | `crearMembresia` | 409 |
+| M4 | Al modificar una membresía no se puede pasar a otro usuario | `modificarMembresia` | 409 |
 | M2 | Dar de alta una membresía marca al usuario como socio y darla de baja lo desmarca. Modifica dos tablas en una misma transacción | `crearMembresia`, `eliminarMembresia` | — |
 
 ## Por qué hay reglas duplicadas en el service y en la base

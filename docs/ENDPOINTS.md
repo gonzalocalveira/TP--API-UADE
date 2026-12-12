@@ -2,7 +2,7 @@
 
 - **Base URL:** `http://localhost:8080` (configurable con `PORT`; en otro equipo, `http://<host>:<puerto>`).
 - **Formato:** todo request y toda respuesta es JSON (`Content-Type: application/json`).
-- **Colección Postman:** [`cine-api.postman_collection.json`](cine-api.postman_collection.json), con los 68 requests de este documento.
+- **Colección Postman:** [`cine-api.postman_collection.json`](cine-api.postman_collection.json), con los 75 requests de este documento.
 - **Fechas:** `yyyy-MM-dd`. **Horas:** `HH:mm:ss`. **Fecha y hora:** `yyyy-MM-ddTHH:mm:ss`.
 - Los ejemplos usan los datos de [`database/02_datos.sql`](../database/02_datos.sql).
 
@@ -44,7 +44,7 @@
 | GET | `/api/peliculas` | Lista todas | 200 | — |
 | GET | `/api/peliculas/{id}` | Una película | 200 | 400 (id no numérico), 404 |
 | POST | `/api/peliculas` | Crea | 201 | 400 |
-| PUT | `/api/peliculas/{id}` | Modifica (todos los campos) | 200 | 400, 404 |
+| PUT | `/api/peliculas/{id}` | Modifica (todos los campos) | 200 | 400, 404, **409 si cambia la duración y tiene funciones** |
 | DELETE | `/api/peliculas/{id}` | Elimina | 204 | 404, **409 si tiene funciones** |
 
 **Body (POST/PUT)**, todos los campos son obligatorios:
@@ -91,7 +91,7 @@ Validaciones:
 | GET | `/api/asientos` | Lista todas | 200 | — |
 | GET | `/api/asientos/{id}` | Una butaca | 200 | 404 |
 | POST | `/api/asientos` | Crea | 201 | 400, 404 (sala), **409 si la ubicación ya existe en la sala o la sala está completa** |
-| PUT | `/api/asientos/{id}` | Modifica | 200 | 400, 404, 409 (mismas reglas) |
+| PUT | `/api/asientos/{id}` | Modifica | 200 | 400, 404, 409 (mismas reglas, o **si cambia la ubicación de una butaca ya vendida**) |
 | DELETE | `/api/asientos/{id}` | Elimina | 204 | 404, **409 si alguna vez se vendió** |
 
 **Body:** `{"numeroAsiento": 9, "filaAsiento": "F", "salaId": 2}`. El número debe ser > 0 y la fila obligatoria (hasta 5 caracteres; se guarda en mayúsculas).
@@ -194,18 +194,23 @@ Validaciones:
 
 | Método | Ruta | Descripción | Éxito | Errores |
 |---|---|---|---|---|
-| POST | `/api/membresias` | Alta. El usuario pasa a `isSocio: true` | 201 | 400, 404 (usuario), **409 si ya tiene una** |
+| GET | `/api/membresias` | Lista todas | 200 | — |
+| GET | `/api/membresias/{id}` | Una membresía | 200 | 404 |
+| POST | `/api/membresias` | Alta. El usuario pasa a `isSocio: true` | 201 | 400, 404 (usuario), **409 si no es CLIENTE o ya tiene una** |
+| PUT | `/api/membresias/{id}` | Cambia tipo y puntos | 200 | 400, 404, **409 si el `usuarioId` no es el de la membresía** |
 | DELETE | `/api/membresias/{id}` | Baja. El usuario pasa a `isSocio: false` | 204 | 404 |
 
-**Body:** `{"usuarioId": 2, "puntos": 0, "tipoMembresia": "CLASSIC"}`. `tipoMembresia` acepta `CLASSIC`, `GOLD` o `BLACK`; `puntos` >= 0.
+**Body (POST/PUT):** `{"usuarioId": 2, "puntos": 0, "tipoMembresia": "CLASSIC"}`. `tipoMembresia` acepta `CLASSIC`, `GOLD` o `BLACK`; `puntos` >= 0.
+**Puntos:** un socio suma **10 puntos por entrada** al comprar y los pierde si cancela la compra.
 **Respuesta:** `{"id": 2, "usuarioId": 2, "puntos": 0, "tipoMembresia": "CLASSIC"}`
 
 ## Clientes / compras: `/api/clientes`
 
 | Método | Ruta | Descripción | Éxito | Errores |
 |---|---|---|---|---|
-| GET | `/api/clientes/cartelera` | Catálogo de películas | 200 | — |
+| GET | `/api/clientes/cartelera` | Películas con funciones de hoy en adelante, ordenadas por nombre (el catálogo completo es `/api/peliculas`) | 200 | — |
 | POST | `/api/clientes/compras` | Compra una o más butacas de una función | 201 | 400, 404 (usuario, función o butaca), **409** (ver abajo) |
+| GET | `/api/clientes/compras/{id}` | Comprobante de una compra | 200 | 404 |
 | PATCH | `/api/clientes/compras/{id}/cancelar` | Cancela la compra y libera sus butacas | 200 | 404, **409 si ya estaba cancelada o la función ya empezó** |
 | GET | `/api/clientes/{usuarioId}/historial` | Compras del cliente, de la más nueva a la más vieja | 200 | 404, 409 (no es cliente) |
 | GET | `/api/clientes/{usuarioId}/membresia` | Membresía del cliente | 200 | 404 (usuario o membresía), 409 (no es cliente) |
@@ -223,7 +228,7 @@ Errores 409 de la compra:
 - La función ya empezó.
 - El usuario no es CLIENTE.
 
-**Respuesta (compra, cancelación e historial):**
+**Respuesta (compra, comprobante, cancelación e historial):**
 ```json
 {
   "id": 2,

@@ -47,10 +47,18 @@ public class PeliculaService implements IPeliculaService {
         return PeliculaMapper.toResponse(peliculaRepository.save(pelicula));
     }
 
+    /**
+     * La duracion no se cambia si la pelicula ya tiene funciones: las funciones se programaron
+     * con la duracion vieja y, con la nueva, podrian quedar superpuestas en la sala.
+     */
     @Override
     @Transactional
     public PeliculaResponseDTO modificarPelicula(Integer id, PeliculaRequestDTO dto) {
         Pelicula pelicula = buscarPelicula(id);
+        boolean cambiaDuracion = !pelicula.getDuracion().equals(dto.getDuracion());
+        if (cambiaDuracion && funcionRepository.existsByPeliculaId(id)) {
+            throw new BusinessException("No se puede cambiar la duracion de la pelicula " + id + " porque tiene funciones programadas");
+        }
         PeliculaMapper.copiarDatos(dto, pelicula);
         return PeliculaMapper.toResponse(peliculaRepository.save(pelicula));
     }
