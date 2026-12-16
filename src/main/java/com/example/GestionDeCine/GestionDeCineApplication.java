@@ -2,6 +2,7 @@ package com.example.GestionDeCine;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * Punto de entrada de la aplicacion.
@@ -14,8 +15,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *  - @ComponentScan: escanea el paquete com.example.GestionDeCine (y
  *    subpaquetes) buscando @Component/@Service/@Repository/@RestController
  *    para registrarlos como beans.
+ *
+ * @EnableAsync habilita los metodos @Async (el mail del comprobante se manda en otro hilo).
  */
 @SpringBootApplication
+@EnableAsync
 public class GestionDeCineApplication {
 
 	public static void main(String[] args) {

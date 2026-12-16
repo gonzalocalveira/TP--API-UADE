@@ -32,3 +32,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Credenciales locales ###
+mail-local.properties

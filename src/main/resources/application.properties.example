@@ -10,6 +10,10 @@
 # DB_PASSWORD           Password de MySQL                             (admin)
 # SHOW_SQL              Mostrar en consola el SQL que genera Hibernate (true)
 # CORS_ALLOWED_ORIGINS  URLs del front separadas por coma             (http://localhost:5173,http://localhost:3000,http://127.0.0.1:5500)
+# MAIL_USERNAME         Cuenta REMITENTE del cine (los comprobantes llegan al mail de cada usuario) (vacio = se escribe en consola)
+# MAIL_PASSWORD         Contrasena de aplicacion de Google            (vacio)
+# MAIL_HOST / MAIL_PORT Servidor SMTP                                 (smtp.gmail.com / 587)
+# CINE_NOMBRE           Nombre del cine que ve el usuario en el mail   (GestionDeCine)
 #
 # Ejemplo (PowerShell):
 #   $env:DB_PASSWORD = "miPassword"; ./mvnw spring-boot:run

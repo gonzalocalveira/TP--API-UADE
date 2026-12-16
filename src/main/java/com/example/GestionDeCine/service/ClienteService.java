@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import com.example.GestionDeCine.dto.CompraRequestDTO;
 import com.example.GestionDeCine.dto.MembresiaResponseDTO;
 import com.example.GestionDeCine.dto.PeliculaResponseDTO;
 import com.example.GestionDeCine.dto.TicketCompraResponseDTO;
+import com.example.GestionDeCine.event.CompraConfirmadaEvent;
 import com.example.GestionDeCine.exception.BusinessException;
 import com.example.GestionDeCine.exception.ResourceNotFoundException;
 import com.example.GestionDeCine.mapper.CompraMapper;
@@ -56,11 +58,12 @@ public class ClienteService implements IClienteService {
     private final AsientoRepository asientoRepository;
     private final EntradaRepository entradaRepository;
     private final PeliculaRepository peliculaRepository;
+    private final ApplicationEventPublisher eventos;
 
     public ClienteService(TicketCompraRepository ticketCompraRepository, MembresiaRepository membresiaRepository,
                           UsuarioRepository usuarioRepository, FuncionRepository funcionRepository,
                           AsientoRepository asientoRepository, EntradaRepository entradaRepository,
-                          PeliculaRepository peliculaRepository) {
+                          PeliculaRepository peliculaRepository, ApplicationEventPublisher eventos) {
         this.ticketCompraRepository = ticketCompraRepository;
         this.membresiaRepository = membresiaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -68,6 +71,7 @@ public class ClienteService implements IClienteService {
         this.asientoRepository = asientoRepository;
         this.entradaRepository = entradaRepository;
         this.peliculaRepository = peliculaRepository;
+        this.eventos = eventos;
     }
 
     /** La cartelera son las peliculas con funciones de hoy en adelante (el catalogo completo esta en /api/peliculas). */
@@ -90,6 +94,7 @@ public class ClienteService implements IClienteService {
      * 6. Ninguna butaca esta ocupada para esa funcion.
      * 7. El total = precio de la funcion x cantidad de butacas (lo calcula el servidor).
      * 8. Si el cliente es socio, suma PUNTOS_POR_ENTRADA puntos por cada butaca.
+     * Al confirmarse la transaccion, se le manda el comprobante al mail del usuario (MailService).
      */
     @Override
     @Transactional
@@ -135,7 +140,11 @@ public class ClienteService implements IClienteService {
         sumarPuntos(usuario.getId(), asientoIds.size() * PUNTOS_POR_ENTRADA);
 
         // cascade = ALL en TicketCompra.entradas: este save inserta el ticket y todas sus entradas.
-        return CompraMapper.toResponse(ticketCompraRepository.save(ticket));
+        TicketCompraResponseDTO comprobante = CompraMapper.toResponse(ticketCompraRepository.save(ticket));
+
+        // El mail sale recien despues del COMMIT (ver MailService): si algo falla y hay rollback, no se envia.
+        eventos.publishEvent(new CompraConfirmadaEvent(usuario.getMail(), usuario.getNombreApellido(), comprobante));
+        return comprobante;
     }
 
     /**

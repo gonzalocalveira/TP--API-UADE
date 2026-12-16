@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -22,6 +23,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UsuarioRequestDTO {
 
+    /**
+     * Formato basico de un mail: algo antes del @, un dominio con al menos un punto
+     * y una terminacion de 2 o mas letras (ana@gmail.com). @Email solo no alcanza,
+     * porque acepta "ana@gmail" (sin .com).
+     */
+    public static final String MAIL_REGEX = "^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$";
+
     @NotBlank(message = "El nombre y apellido es obligatorio")
     @Size(max = 100, message = "El nombre admite hasta 100 caracteres")
     private String nombreApellido;
@@ -36,6 +44,7 @@ public class UsuarioRequestDTO {
 
     @NotBlank(message = "El mail es obligatorio")
     @Email(message = "El mail no tiene un formato valido")
+    @Pattern(regexp = MAIL_REGEX, message = "El mail debe tener la forma nombre@dominio.com")
     @Size(max = 100, message = "El mail admite hasta 100 caracteres")
     private String mail;
 

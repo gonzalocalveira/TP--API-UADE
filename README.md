@@ -45,6 +45,12 @@ Todo lo que cambia entre equipos se lee de variables de entorno (lista completa 
 | `PORT` | `8080` | Puerto de la API |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000,http://127.0.0.1:5500` | URLs del front que pueden llamar a la API |
 | `SHOW_SQL` | `true` | Mostrar en consola el SQL que genera Hibernate |
+| `MAIL_USERNAME` | *(vacía)* | Cuenta **remitente** del cine (desde dónde salen los mails). El comprobante le llega a **cada usuario en su propio mail** (`Usuario.mail`). Vacía: el mail no se envía, se escribe en la consola |
+| `MAIL_PASSWORD` | *(vacía)* | **Contraseña de aplicación** de Google (cuenta con verificación en 2 pasos → Seguridad → Contraseñas de aplicaciones). No es la contraseña normal |
+| `MAIL_HOST` / `MAIL_PORT` | `smtp.gmail.com` / `587` | Servidor SMTP, si no se usa Gmail |
+| `CINE_NOMBRE` | `GestionDeCine` | Nombre del cine que ve el usuario como remitente del mail (`Nombre <cuenta>`), en el asunto y en la firma |
+
+La cuenta de mail también se puede cargar sin variables de entorno: copiar `mail-local.properties.example` como `mail-local.properties` (en la raíz del proyecto, ignorado por git) y completarlo.
 
 Windows (permanente): *Configuración → Sistema → Variables de entorno*, o en PowerShell `setx DB_PASSWORD "miPassword"` (y abrir una terminal nueva).
 
@@ -63,7 +69,7 @@ Errores comunes al arrancar:
 
 ## 4. Probar
 
-- **Tests automáticos:** `./mvnw clean test`. Son 28 tests: reglas de negocio con Mockito, controller con MockMvc y `contextLoads` contra la base MySQL ya creada (necesita MySQL y `DB_PASSWORD`).
+- **Tests automáticos:** `./mvnw clean test`. Son 45 tests: reglas de negocio con Mockito (incluido el mail del comprobante), validación del mail, controller con MockMvc y `contextLoads` contra la base MySQL ya creada (necesita MySQL y `DB_PASSWORD`).
 - **Manual:** importar `docs/cine-api.postman_collection.json` en Postman. La carpeta **"1. Flujo de compra (demo)"** recorre el caso completo en orden.
 
 ### Demo en 5 pasos

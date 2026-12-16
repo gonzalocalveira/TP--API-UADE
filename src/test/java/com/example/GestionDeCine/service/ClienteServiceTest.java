@@ -16,12 +16,15 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.example.GestionDeCine.dto.CompraRequestDTO;
 import com.example.GestionDeCine.dto.TicketCompraResponseDTO;
+import com.example.GestionDeCine.event.CompraConfirmadaEvent;
 import com.example.GestionDeCine.exception.BusinessException;
 import com.example.GestionDeCine.exception.ResourceNotFoundException;
 import com.example.GestionDeCine.model.Asiento;
@@ -58,6 +61,7 @@ class ClienteServiceTest {
     @Mock private AsientoRepository asientoRepository;
     @Mock private EntradaRepository entradaRepository;
     @Mock private PeliculaRepository peliculaRepository;
+    @Mock private ApplicationEventPublisher eventos;
 
     @InjectMocks
     private ClienteService clienteService;
@@ -73,6 +77,8 @@ class ClienteServiceTest {
         cliente = new Usuario();
         cliente.setId(1);
         cliente.setRol(Rol.CLIENTE);
+        cliente.setMail("ana@gmail.com");
+        cliente.setNombreApellido("Ana Gomez");
 
         sala = sala(1, "Sala 1");
 
@@ -156,6 +162,31 @@ class ClienteServiceTest {
         when(usuarioRepository.findById(1)).thenReturn(Optional.of(cliente));
 
         assertThrows(BusinessException.class, () -> clienteService.comprarEntradas(compra(100)));
+    }
+
+    @Test
+    void comprar_publicaElEventoParaMandarElComprobanteAlMailDelUsuario() {
+        stubUsuarioYFuncion();
+        when(entradaRepository.findAsientoIdsByFuncionIdAndEstado(10, EstadoEntrada.OCUPADA)).thenReturn(List.of());
+        when(asientoRepository.findById(100)).thenReturn(Optional.of(a1));
+        when(ticketCompraRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        clienteService.comprarEntradas(compra(100));
+
+        ArgumentCaptor<CompraConfirmadaEvent> evento = ArgumentCaptor.forClass(CompraConfirmadaEvent.class);
+        verify(eventos).publishEvent(evento.capture());
+        assertEquals("ana@gmail.com", evento.getValue().mailDestino());
+        assertEquals(1, evento.getValue().compra().getEntradas().size());
+    }
+
+    @Test
+    void comprar_butacaOcupada_noMandaMail() {
+        stubUsuarioYFuncion();
+        when(entradaRepository.findAsientoIdsByFuncionIdAndEstado(10, EstadoEntrada.OCUPADA)).thenReturn(List.of(100));
+        when(asientoRepository.findById(100)).thenReturn(Optional.of(a1));
+
+        assertThrows(BusinessException.class, () -> clienteService.comprarEntradas(compra(100)));
+        verify(eventos, never()).publishEvent(any());
     }
 
     @Test
